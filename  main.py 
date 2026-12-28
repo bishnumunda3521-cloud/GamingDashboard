@@ -1,1 +1,157 @@
-fffv
+
+from kivy.app import App
+from kivy.clock import Clock
+from kivy.utils import platform
+from kivy.metrics import dp
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.uix.button import Button
+from kivy.uix.popup import Popup
+
+
+class GamingPanel(App):
+
+    def build(self):
+        self.title = "Gaming Panel V7.0"
+
+        root = BoxLayout(
+            orientation="vertical",
+            padding=dp(18),
+            spacing=dp(12)
+        )
+
+        root.add_widget(Label(
+            text="[b]GAMING PANEL[/b]",
+            markup=True,
+            font_size="28sp",
+            color=(0, 0.8, 1, 1),
+            size_hint_y=None,
+            height=dp(65)
+        ))
+
+        self.clock_label = Label(
+            text="",
+            font_size="18sp",
+            size_hint_y=None,
+            height=dp(35)
+        )
+        root.add_widget(self.clock_label)
+        Clock.schedule_interval(self.update_clock, 1)
+
+        root.add_widget(Label(
+            text="WELCOME GAMER",
+            font_size="21sp",
+            color=(1, 1, 1, 1),
+            size_hint_y=None,
+            height=dp(50)
+        ))
+
+        self.add_button(root, "DEVICE INFO", self.device_info)
+        self.add_button(root, "GAMING TIPS", self.gaming_tips)
+        self.add_button(root, "GAME SETTINGS", self.game_settings)
+        self.add_button(root, "ABOUT", self.about)
+
+        root.add_widget(Label(
+            text="GAMING PANEL | V7.0",
+            color=(0, 0.8, 1, 1),
+            size_hint_y=None,
+            height=dp(40)
+        ))
+
+        return root
+
+    def update_clock(self, dt):
+        from datetime import datetime
+        self.clock_label.text = datetime.now().strftime(
+            "%d-%m-%Y    %I:%M:%S %p"
+        )
+
+    def add_button(self, root, title, callback):
+        btn = Button(
+            text=title,
+            font_size="17sp",
+            bold=True,
+            size_hint_y=None,
+            height=dp(58),
+            background_normal="",
+            background_color=(0.02, 0.22, 0.38, 1),
+            color=(0, 0.9, 1, 1)
+        )
+        btn.bind(on_press=callback)
+        root.add_widget(btn)
+
+    def show_info(self, title, message):
+        content = BoxLayout(
+            orientation="vertical",
+            padding=dp(15),
+            spacing=dp(12)
+        )
+
+        content.add_widget(Label(text=message))
+
+        close = Button(
+            text="CLOSE",
+            size_hint_y=None,
+            height=dp(45)
+        )
+        content.add_widget(close)
+
+        popup = Popup(
+            title=title,
+            content=content,
+            size_hint=(0.85, 0.55)
+        )
+        close.bind(on_press=popup.dismiss)
+        popup.open()
+
+    def device_info(self, instance):
+        if platform == "android":
+            try:
+                from jnius import autoclass
+                Build = autoclass("android.os.Build")
+                Version = autoclass("android.os.Build$VERSION")
+
+                message = (
+                    "DEVICE: " + Build.MODEL +
+                    "\nMANUFACTURER: " + Build.MANUFACTURER +
+                    "\nANDROID: " + Version.RELEASE
+                )
+            except Exception:
+                message = "Device information unavailable."
+        else:
+            import platform as sys
+            message = (
+                "DEVICE: " + sys.node() +
+                "\nSYSTEM: " + sys.system()
+            )
+
+        self.show_info("DEVICE INFO", message)
+
+    def gaming_tips(self, instance):
+        self.show_info(
+            "GAMING TIPS",
+            "1. Keep your device updated.\n\n"
+            "2. Close unnecessary background apps.\n\n"
+            "3. Use stable internet.\n\n"
+            "4. Take regular breaks."
+        )
+
+    def game_settings(self, instance):
+        self.show_info(
+            "GAME SETTINGS",
+            "Manage your game settings "
+            "from the official game settings menu."
+        )
+
+    def about(self, instance):
+        self.show_info(
+            "ABOUT",
+            "GAMING PANEL\n\n"
+            "VERSION: 7.0\n\n"
+            "CREATED WITH PYTHON + KIVY\n\n"
+            "STATUS: RUNNING"
+        )
+
+
+if __name__ == "__main__":
+    GamingPanel().run()
