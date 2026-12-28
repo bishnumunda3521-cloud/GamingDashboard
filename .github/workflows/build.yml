@@ -1,4 +1,5 @@
 
+
 name: Build Gaming Panel APK
 
 on:
@@ -11,7 +12,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout
@@ -19,11 +20,12 @@ jobs:
 
       - name: Check Project Files
         run: |
-          echo "Checking project directory..."
+          echo "Checking project files..."
           pwd
-          ls -la
+          ls -lab
           test -f main.py
           test -f buildozer.spec
+          echo "Project files found!"
 
       - name: Install Dependencies
         run: |
@@ -47,14 +49,14 @@ jobs:
 
       - name: Install Buildozer
         run: |
-          python3 -m pip install --user --break-system-packages buildozer cython==0.29.36
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          python3 -m pip install --user --break-system-packages \
+            buildozer cython==0.29.36
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build APK
         working-directory: ${{ github.workspace }}
         run: |
-          echo "Checking buildozer.spec..."
-          ls -la
+          echo "Starting APK build..."
           test -f buildozer.spec
           buildozer android debug
 
