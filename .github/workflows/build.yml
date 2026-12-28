@@ -1,5 +1,4 @@
 
-
 name: Build Gaming Panel APK
 
 on:
@@ -18,46 +17,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check Project Files
+      - name: Check Files
         run: |
-          echo "Checking project files..."
           pwd
-          ls -lab
+          ls -la
           test -f main.py
           test -f buildozer.spec
-          echo "Project files found!"
 
       - name: Install Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            python3-pip \
-            python3-venv \
-            git \
-            zip \
-            unzip \
+            git zip unzip \
             openjdk-17-jdk \
-            autoconf \
-            libtool \
-            pkg-config \
-            zlib1g-dev \
-            libncurses5-dev \
-            libncursesw5-dev \
-            cmake \
-            libffi-dev \
-            libssl-dev
+            python3-pip python3-venv \
+            autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev \
+            libncursesw5-dev cmake \
+            libffi-dev libssl-dev
 
       - name: Install Buildozer
         run: |
-          python3 -m pip install --user --break-system-packages \
+          python3 -m pip install --user \
+            --break-system-packages \
             buildozer cython==0.29.36
+
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build APK
-        working-directory: ${{ github.workspace }}
         run: |
-          echo "Starting APK build..."
-          test -f buildozer.spec
           buildozer android debug
 
       - name: Upload APK
@@ -67,3 +55,5 @@ jobs:
           path: bin/*.apk
           if-no-files-found: error
           retention-days: 7
+
+
